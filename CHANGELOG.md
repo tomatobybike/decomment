@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.7](https://github.com/tomatobybike/decomment/compare/v0.1.6...v0.1.7) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cli:** Node.js <20 is no longer supported; engines is now 20 || >=22.
+
+### Bug Fixes
+
+* **cli:** honor config and guard --keep ([2d6df30](https://github.com/tomatobybike/decomment/commit/2d6df30b04577c6178d720c5f4c980ef35228443))
+
 ### [0.1.6](https://github.com/tomatobybike/decomment/compare/v0.1.5...v0.1.6) (2026-02-13)
 
 ### [0.1.5](https://github.com/tomatobybike/decomment/compare/v0.1.4...v0.1.5) (2026-01-19)
