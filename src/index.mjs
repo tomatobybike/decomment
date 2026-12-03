@@ -40,6 +40,17 @@ Examples:
 `)
 }
 
+function normalizeList(value, fallback) {
+  if (Array.isArray(value)) return value.map(String).filter(Boolean)
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+  }
+  return fallback
+}
+
 function parseArgs(args) {
   const opts = { keep: [], dryRun: false, stats: false }
   const files = []
@@ -50,8 +61,14 @@ function parseArgs(args) {
 
     if (a === 'restore' || a === 'clean') command = a
     else if (a === '--dry-run') opts.dryRun = true
-    else if (a === '--keep') opts.keep = args[++i].split(',')
-    else if (a === '--stats') opts.stats = true
+    else if (a === '--keep') {
+      const next = args[++i]
+      if (next === undefined || next.startsWith('-')) {
+        console.error('Error: --keep requires a comma-separated list of prefixes')
+        process.exit(1)
+      }
+      opts.keep = normalizeList(next, [])
+    } else if (a === '--stats') opts.stats = true
     else if (a === '-h' || a === '--help') {
       printHelp()
       process.exit(0)
@@ -61,10 +78,21 @@ function parseArgs(args) {
   return { opts, files, command }
 }
 
+function buildGlob(extensions) {
+  if (extensions == null) return [defaultGlob]
+  const types = normalizeList(extensions, defaultFileTypes)
+    .map((ext) => ext.replace(/^\./, ''))
+    .filter(Boolean)
+  if (!types.length) return [defaultGlob]
+  if (types.length === 1) return [`**/*.${types[0]}`]
+  return [`**/*.{${types.join(',')}}`]
+}
+
 function resolvePatterns(files, config) {
-  if (files.length) return files
-  if (config?.include?.length) return config.include
-  return [defaultGlob]
+  if (files.length) return normalizeList(files, [])
+  const include = normalizeList(config?.include, null)
+  if (include?.length) return include
+  return buildGlob(config?.extensions)
 }
 
 function findTargets(patterns, cwd) {
@@ -134,7 +162,7 @@ export async function run(argv) {
 
   const keep = opts.keep.length
     ? opts.keep
-    : (config?.keep ?? ['eslint-', '@license', '@preserve'])
+    : normalizeList(config?.keep, ['eslint-', '@license', '@preserve'])
 
   const targets = findTargets(patterns, cwd)
 

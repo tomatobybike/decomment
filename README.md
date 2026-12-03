@@ -44,6 +44,8 @@ The tool is designed for production codebases, CI pipelines, and teams that care
 
 ## Installation
 
+Requires Node.js **20 or 22+**.
+
 ### Global (recommended)
 
 ```bash
@@ -146,22 +148,26 @@ decomment "src/**/*.{js,ts}" --keep eslint-,@license --stats
 
 ---
 
-## Configuration (`decomment.config.js`)
+## Configuration
 
-An optional configuration file can be placed at the project root.
+An optional `decomment.config.mjs` (recommended) or `decomment.config.js` file can be placed at the project root. `.mjs` is preferred because it works regardless of the project's `type` setting and avoids Node's module-type warning.
 
 ```js
 export default {
   include: ["src/**/*.{js,mjs,jsx,tsx,vue}", "test/**/*.{js,mjs,jsx,tsx,vue}"],
+  extensions: [".js", ".mjs", ".jsx", ".tsx", ".vue"],
   keep: ["eslint-", "@license", "@preserve"],
 };
 ```
+
+`include` and `keep` accept an array or a comma-separated string.
 
 ### Config precedence
 
 1.  CLI file/glob arguments
 2.  `config.include`
-3.  Default glob (`**/*.{js,mjs,jsx,tsx,vue}`)
+3.  `config.extensions` (built into a glob)
+4.  Default glob (`**/*.{js,mjs,jsx,tsx,vue}`)
 
 ---
 
